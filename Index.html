@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONTEC Contabilidade - Gerador Escala 5x2 – Versão Express</title>
+  <style>
+    :root {
+      /* Identidade CONTEC Contabilidade */
+      --navy-950: #071426;
+      --navy-900: #0c2240;
+      --navy-800: #15345e;
+      --brand-blue: #1d5bff;
+      --brand-blue-hover: #1447d6;
+      --brand-blue-soft: #eef4ff;
+      --brand-teal: #0ea5a4;
+
+      /* Superfícies & Neutros */
+      --bg: #f2f5fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafd;
+      --border: #dfe6f0;
+      --border-strong: #c8d3e3;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #64748b;
+
+      /* Semântica da Escala */
+      --green-bg: #ecfdf3;
+      --green-bd: #86efac;
+      --green-tx: #14532d;
+      --green-accent: #16a34a;
+
+      --yellow-bg: #fffbeb;
+      --yellow-bd: #fcd34d;
+      --yellow-tx: #854d0e;
+      --yellow-accent: #d97706;
+
+      --red-bg: #fef2f2;
+      --red-bd: #fca5a5;
+      --red-tx: #991b1b;
+      --red-accent: #dc2626;
+
+      /* Células da Grade */
+      --work-bg: #dbeafe;
+      --work-bd: #bfdbfe;
+      --work-tx: #1e40af;
+
+      --off-bg: #e2e8f0;
+      --off-bd: #cbd5e1;
+      --off-tx: #334155;
+
+      --closed-bg: #f1f5f9;
+      --closed-bd: #e2e8f0;
+      --closed-tx: #64748b;
+
+      /* Elevação & Raios */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-xs: 0 1px 2px rgba(12, 34, 64, 0.05);
+      --shadow-sm: 0 2px 8px rgba(12, 34, 64, 0.06), 0 1px 2px rgba(12, 34, 64, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(12, 34, 64, 0.08), 0 4px 10px -4px rgba(12, 34, 64, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(29, 91, 255, 0.06), transparent 36%),
+        radial-gradient(circle at 100% 0%, rgba(14, 165, 164, 0.05), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== TOPBAR EXECUTIVA ==================== */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 20px rgba(7, 20, 38, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d5bff 0%, #0ea5a4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(29, 91, 255, 0.35), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(14, 165, 164, 0.22);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      color: #99f6e4;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== BOTÕES ==================== */
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .btn-ghost-dark:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-accent-dark {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+    .btn-accent-dark:hover:not(:disabled) {
+      background: #059669;
+    }
+
+    .btn-primary {
+      height: 46px;
+      padding: 0 24px;
+      background: linear-gradient(135deg, var(--brand-blue) 0%, #1749d8 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(29, 91, 255, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #164ce0 0%, #1039b5 100%);
+      box-shadow: 0 6px 18px rgba(29, 91, 255, 0.36);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--border-strong);
+      height: 34px;
+      padding: 0 12px;
+      font-size: 0.8rem;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-fix {
+      background: var(--red-tx);
+      color: #ffffff;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .btn-fix:hover { background: #7f1d1d; }
+
+    /* ==================== LAYOUT PRINCIPAL ==================== */
+    .main-container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 22px 24px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .card-title-group h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-group p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ==================== PAINEL DE ENTRADA (5 CAMPOS) ==================== */
+    .input-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--navy-900) 0%, var(--brand-blue) 55%, var(--brand-teal) 100%);
+    }
+
+    .input-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-blue);
+      background: var(--brand-blue-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(150px, 1fr)) minmax(220px, 1.25fr) repeat(2, minmax(140px, 0.9fr)) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 1120px) {
+      .inputs-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .btn-generate-wrap {
+        grid-column: span 3;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .inputs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .field-dias, .btn-generate-wrap {
+        grid-column: span 2;
+      }
+      .topbar-inner, .main-container {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-hint-inline {
+      font-weight: 600;
+      color: var(--brand-blue);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .input-box {
+      height: 46px;
+      padding: 0 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      background: var(--surface-alt);
+      transition: all 0.16s ease;
+      width: 100%;
+    }
+
+    .input-box:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .input-box:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3.5px rgba(29, 91, 255, 0.14);
+    }
+
+    .field small {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Seletor Segmentado 5 / 6 / 7 dias */
+    .segmented-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #eef2f7;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      height: 46px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .seg-btn span {
+      font-size: 0.64rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .seg-btn:hover {
+      color: var(--navy-900);
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--brand-blue);
+      box-shadow: 0 1px 4px rgba(12, 34, 64, 0.12);
+    }
+
+    /* ==================== BANNER DE VIABILIDADE ==================== */
+    .status-banner {
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      border: 1.5px solid;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .status-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-green {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: var(--green-tx);
+    }
+    .status-green .status-icon {
+      background: rgba(22, 163, 74, 0.14);
+      color: var(--green-accent);
+    }
+
+    .status-red {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: var(--red-tx);
+    }
+    .status-red .status-icon {
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--red-accent);
+    }
+
+    .status-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .status-desc {
+      font-size: 0.85rem;
+      margin-top: 2px;
+      opacity: 0.94;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== KPIs ==================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+      margin: 6px 0 3px;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* ==================== CONTROLES DA ESCALA ==================== */
+    .schedule-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      border: 1px solid;
+    }
+
+    .swatch-T { background: var(--work-bg); color: var(--work-tx); border-color: var(--work-bd); }
+    .swatch-F { background: var(--off-bg); color: var(--off-tx); border-color: var(--off-bd); }
+    .swatch-FE { background: var(--closed-bg); color: var(--closed-tx); border-color: var(--closed-bd); }
+
+    .month-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .month-nav .btn-nav {
+      height: 30px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy-900);
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+    .month-nav .btn-nav:hover {
+      background: #e2e8f0;
+    }
+
+    .month-pill {
+      padding: 0 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--brand-blue);
+    }
+
+    /* ==================== TABELAS PREMIUM ==================== */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.78rem;
+    }
+
+    th, td {
+      border-right: 1px solid #e7edf5;
+      border-bottom: 1px solid #e7edf5;
+      text-align: center;
+      padding: 6px 4px;
+      white-space: nowrap;
+    }
+
+    th:last-child, td:last-child { border-right: none; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    thead th {
+      background: var(--navy-900);
+      color: #f8fafc;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      border-right-color: rgba(255, 255, 255, 0.1);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    thead tr:nth-child(2) th {
+      top: 29px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      padding-top: 3px;
+      padding-bottom: 5px;
+    }
+
+    thead th.sat-col {
+      background: #17345f;
+    }
+
+    thead th.sun-col {
+      background: #1d4ed8;
+    }
+
+    thead th.closed-col {
+      background: #475569;
+    }
+
+    .col-id {
+      font-weight: 800;
+      background: #f8fafc;
+      color: var(--navy-900);
+      min-width: 58px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      border-right: 2px solid var(--border-strong);
+      cursor: pointer;
+    }
+
+    thead th.col-id {
+      background: var(--navy-950);
+      color: #ffffff;
+      z-index: 5;
+      cursor: default;
+    }
+
+    /* Células de Escala */
+    .cell-T {
+      background: var(--work-bg);
+      color: var(--work-tx);
+      font-weight: 700;
+    }
+
+    .cell-F {
+      background: var(--off-bg);
+      color: var(--off-tx);
+      font-weight: 600;
+    }
+
+    .cell-FE {
+      background: repeating-linear-gradient(
+        -45deg,
+        #f1f5f9,
+        #f1f5f9 4px,
+        #e8eef6 4px,
+        #e8eef6 8px
+      );
+      color: var(--closed-tx);
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .cell-summary {
+      background: #f8fafd;
+      font-weight: 700;
+      color: var(--navy-900);
+      min-width: 48px;
+    }
+
+    .col-sep {
+      border-left: 2px solid var(--border-strong);
+    }
+
+    /* Hover e Foco Interativo na Grade */
+    tbody tr.emp-row {
+      transition: filter 0.12s ease;
+    }
+
+    tbody tr.emp-row:hover td {
+      filter: brightness(0.95);
+    }
+
+    tbody tr.emp-row:hover td.col-id {
+      background: var(--brand-blue-soft);
+      color: var(--brand-blue);
+    }
+
+    tbody tr.emp-row.pinned td {
+      box-shadow: inset 0 2px 0 var(--brand-blue), inset 0 -2px 0 var(--brand-blue);
+    }
+
+    tbody tr.emp-row.pinned td.col-id {
+      background: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    .row-cov td {
+      background: #f1f5f9;
+      font-weight: 800;
+      font-size: 0.76rem;
+      border-top: 2px solid var(--border-strong);
+      padding: 7px 4px;
+    }
+
+    .row-cov td.col-id {
+      background: var(--navy-900);
+      color: #ffffff;
+      cursor: default;
+    }
+
+    .cov-ok {
+      background: var(--green-bg) !important;
+      color: var(--green-tx) !important;
+    }
+
+    .cov-bad {
+      background: var(--red-bg) !important;
+      color: var(--red-tx) !important;
+    }
+
+    .cov-closed {
+      background: var(--closed-bg) !important;
+      color: var(--closed-tx) !important;
+    }
+
+    .table-tip {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==================== ABAS DE ANÁLISE ==================== */
+    .tabs-bar {
+      display: inline-flex;
+      background: #e6ecf5;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--navy-900); }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--navy-900);
+      box-shadow: 0 1px 4px rgba(12, 34, 64, 0.1);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+    .badge-red { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow-tx); border: 1px solid var(--yellow-bd); }
+    .badge-gray { background: var(--off-bg); color: var(--off-tx); border: 1px solid var(--off-bd); }
+    .badge-blue { background: var(--brand-blue-soft); color: var(--brand-blue); border: 1px solid #bfdbfe; }
+
+    /* Barra de equilíbrio visual */
+    .mini-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .mini-bar {
+      width: 54px;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--brand-blue);
+      border-radius: 999px;
+    }
+
+    /* ==================== DIAGNÓSTICO INVIÁVEL ==================== */
+    .shortfall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .shortfall-item {
+      background: #fff8f8;
+      border: 1px solid var(--red-bd);
+      border-left: 4px solid var(--red-accent);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+      color: #7f1d1d;
+    }
+
+    .shortfall-item .sf-day {
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin-bottom: 3px;
+    }
+
+    /* ==================== QUADRO LEGAL ==================== */
+    .legal-card {
+      background: linear-gradient(135deg, #fffdf5 0%, var(--yellow-bg) 100%);
+      border: 1px solid var(--yellow-bd);
+      border-left: 4px solid var(--yellow-accent);
+      color: var(--yellow-tx);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 0.83rem;
+      margin-top: 6px;
+    }
+
+    .legal-card h3 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legal-card ul {
+      padding-left: 18px;
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 6px 20px;
+    }
+
+    /* ==================== RODAPÉ ==================== */
+    .app-footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== CABEÇALHO EXCLUSIVO DE IMPRESSÃO ==================== */
+    .print-header {
+      display: none;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        font-size: 10px;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print, .topbar, .input-panel, .tabs-bar, .table-tip, .app-footer {
+        display: none !important;
+      }
+
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--navy-900);
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .print-header h1 {
+        font-size: 14px;
+        color: var(--navy-900);
+      }
+
+      .print-header p {
+        font-size: 10px;
+        color: var(--text-secondary);
+      }
+
+      .main-container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .kpi-card {
+        padding: 7px 9px;
+        box-shadow: none;
+      }
+
+      .kpi-value { font-size: 14px; margin: 2px 0; }
+      .kpi-label { font-size: 8px; }
+      .kpi-sub { font-size: 8px; }
+
+      .status-banner {
+        padding: 8px 12px;
+        margin-bottom: 10px;
+      }
+
+      .table-wrap {
+        overflow: visible !important;
+        max-height: none !important;
+        border: none;
+      }
+
+      table { font-size: 8.2px; }
+      th, td { padding: 3px 2px; }
+      thead th, .col-id { position: static !important; }
+
+      #detalhesSection {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px;
+        page-break-before: always;
+      }
+
+      #cardCobertura, #cardFuncionarios {
+        display: block !important;
+      }
+
+      #cardTestes {
+        display: none !important;
+      }
+
+      .legal-card {
+        margin-top: 10px;
+        padding: 10px 12px;
+        font-size: 9px;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR CONTEC CONTABILIDADE -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke="#ffffff" stroke-width="2"/>
+            <path d="M3 9H21" stroke="#ffffff" stroke-width="2"/>
+            <path d="M8 4V9M16 4V9" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <rect x="6.5" y="12" width="3" height="3" rx="0.8" fill="#99f6e4"/>
+            <rect x="10.5" y="12" width="3" height="3" rx="0.8" fill="#ffffff"/>
+            <rect x="14.5" y="12" width="3" height="3" rx="0.8" fill="#99f6e4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>
+            CONTEC Contabilidade - Gerador Escala 5x2 – Versão Express
+            <span class="brand-tag">Motor Otimizado</span>
+          </h1>
+          <p>Informe apenas 5 números para gerar sua escala mensal 5x2 com viabilidade validada e rodízio equilibrado</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost-dark" type="button" onclick="abrirAba('testes')" id="btnTestesTop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Testes Obrigatórios
+        </button>
+        <button class="btn btn-ghost-dark" type="button" onclick="exportExcel()" id="btnExcel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8M10 9H8"/></svg>
+          Exportar Excel (.xlsx)
+        </button>
+        <button class="btn btn-accent-dark" type="button" onclick="window.print()" id="btnPrint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir / PDF (A4)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- CABEÇALHO DE IMPRESSÃO A4 PAISAGEM -->
+    <div class="print-header">
+      <div>
+        <h1>CONTEC Contabilidade - Gerador Escala 5x2 – Versão Express</h1>
+        <p id="printSubtitle">Escala Mensal de Trabalho</p>
+      </div>
+      <div style="text-align:right;">
+        <p id="printMeta"></p>
+        <p id="printDate"></p>
+      </div>
+    </div>
+
+    <!-- 1. ENTRADA DE DADOS: APENAS 5 CAMPOS NUMÉRICOS -->
+    <section class="input-panel no-print">
+      <div class="input-panel-head">
+        <span class="step-pill">Entrada Express • 5 Parâmetros Numéricos</span>
+      </div>
+
+      <form id="escalaForm" class="inputs-grid" onsubmit="event.preventDefault(); gerarEscala();">
+        <div class="field">
+          <label for="totalFunc">Total de funcionários</label>
+          <input id="totalFunc" class="input-box tabular" type="number" min="1" max="300" step="1" value="6" required />
+          <small>IDs automáticos (01, 02...)</small>
+        </div>
+
+        <div class="field">
+          <label for="necessariosDia">Necessários por dia</label>
+          <input id="necessariosDia" class="input-box tabular" type="number" min="1" max="300" step="1" value="4" required />
+          <small>Mesma demanda por dia aberto</small>
+        </div>
+
+        <div class="field field-dias">
+          <label>Dias de funcionamento / semana</label>
+          <input id="diasSemana" type="hidden" value="7" />
+          <div class="segmented-group" role="radiogroup" aria-label="Dias de funcionamento semanal">
+            <button type="button" class="seg-btn" data-days="5" onclick="setDiasSemana(5)">5 dias<span>Seg–Sex</span></button>
+            <button type="button" class="seg-btn" data-days="6" onclick="setDiasSemana(6)">6 dias<span>Seg–Sáb</span></button>
+            <button type="button" class="seg-btn active" data-days="7" onclick="setDiasSemana(7)">7 dias<span>Todos</span></button>
+          </div>
+          <small id="diasDescHint">Empresa aberta todos os dias (Seg a Dom)</small>
+        </div>
+
+        <div class="field">
+          <label for="mesEscala">
+            Mês (1–12)
+            <span class="field-hint-inline" id="mesNomeHint">Janeiro</span>
+          </label>
+          <input id="mesEscala" class="input-box tabular" type="number" min="1" max="12" step="1" value="1" required />
+          <small>Continuidade preservada</small>
+        </div>
+
+        <div class="field">
+          <label for="anoEscala">Ano da escala</label>
+          <input id="anoEscala" class="input-box tabular" type="number" min="2024" max="2050" step="1" value="2027" required />
+          <small>Ex.: 2027</small>
+        </div>
+
+        <div class="btn-generate-wrap">
+          <button class="btn btn-primary" type="submit" style="width:100%;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            GERAR ESCALA
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- INDICADOR DE VIABILIDADE -->
+    <div id="statusBanner" class="status-banner status-green"></div>
+
+    <!-- PAINEL DE KPIs -->
+    <section id="kpiGrid" class="kpi-grid"></section>
+
+    <!-- DIAGNÓSTICO DE INVIABILIDADE (QUANDO INSUFICIENTE) -->
+    <section id="inviavelSection" class="card hidden">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Diagnóstico de Insuficiência de Pessoal</h2>
+          <p>A escala irregular não é exibida para proteger o descanso 5x2 dos funcionários.</p>
+        </div>
+        <span class="badge badge-red">ESCALA BLOQUEADA</span>
+      </div>
+      <div id="inviavelResumo"></div>
+      <div id="inviavelDias" class="shortfall-grid"></div>
+    </section>
+
+    <!-- A. CALENDÁRIO MENSAL DE ESCALA -->
+    <section id="escalaSection" class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2 id="tituloEscala">Calendário Mensal de Escala</h2>
+          <p id="subtituloEscala">Distribuição otimizada 5x2 com rodízio automático e continuidade entre semanas</p>
+        </div>
+
+        <div class="schedule-toolbar">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch swatch-T">T</span> Trabalhando</span>
+            <span class="legend-item"><span class="swatch swatch-F">F</span> Folga</span>
+            <span class="legend-item"><span class="swatch swatch-FE">FE</span> Empresa fechada</span>
+          </div>
+
+          <div class="month-nav no-print">
+            <button class="btn-nav" type="button" onclick="mudarMes(-1)" title="Mês anterior">◀ Anterior</button>
+            <span class="month-pill tabular" id="navMesLabel">Jan/2027</span>
+            <button class="btn-nav" type="button" onclick="mudarMes(1)" title="Próximo mês">Próximo ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tabelaEscalaWrap"></div>
+
+      <div class="table-tip">
+        <span>Dica de UX: clique no código de um funcionário (ex.: <strong>01</strong>) para destacar a linha inteira dele no mês.</span>
+        <span id="continuidadeBadge" class="badge badge-blue">Ciclo contínuo ativo entre meses</span>
+      </div>
+    </section>
+
+    <!-- ABAS DE DETALHAMENTO & TESTES -->
+    <div id="tabsWrap" class="no-print">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="ambos" onclick="abrirAba('ambos')">Cobertura & Equilíbrio</button>
+        <button class="tab-btn" type="button" data-tab="cobertura" onclick="abrirAba('cobertura')">Somente Cobertura Diária</button>
+        <button class="tab-btn" type="button" data-tab="equilibrio" onclick="abrirAba('equilibrio')">Somente Por Funcionário</button>
+        <button class="tab-btn" type="button" data-tab="testes" onclick="abrirAba('testes')">Validação & Testes Obrigatórios</button>
+      </div>
+    </div>
+
+    <!-- B. COBERTURA DIÁRIA + EQUILÍBRIO POR FUNCIONÁRIO -->
+    <section id="detalhesSection" class="two-col">
+      <div class="card" id="cardCobertura" style="margin-bottom: 18px;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Resumo de Cobertura Diária</h2>
+            <p>Comparativo entre necessidade mínima e equipe escalada em cada dia do mês</p>
+          </div>
+          <span class="badge badge-green" id="badgeCobertura">100% Regular</span>
+        </div>
+        <div class="table-wrap" id="tabelaCoberturaWrap" style="max-height: 440px; overflow-y: auto;"></div>
+      </div>
+
+      <div class="card" id="cardFuncionarios" style="margin-bottom: 18px;">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Equilíbrio Individual no Mês</h2>
+            <p>Controle de dias trabalhados, folgas, domingos e sequência máxima consecutiva</p>
+          </div>
+          <span class="badge badge-gray" id="badgeDomingos">Rodízio justo</span>
+        </div>
+        <div class="table-wrap" id="tabelaFuncionariosWrap" style="max-height: 440px; overflow-y: auto;"></div>
+      </div>
+    </section>
+
+    <!-- 8. PAINEL DE TESTES OBRIGATÓRIOS -->
+    <section id="cardTestes" class="card hidden no-print">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Bateria de Testes Obrigatórios (Auditoria Matemática)</h2>
+          <p>Validação com 3, 5, 6, 10, 15 e 20 funcionários em 5, 6 e 7 dias/semana + cenários insuficientes</p>
+        </div>
+        <span class="badge badge-green" id="badgeTestesResumo">22/22 Aprovados</span>
+      </div>
+      <div class="table-wrap" id="testsTableWrap"></div>
+    </section>
+
+    <!-- 6. QUADRO DE REGRAS TRABALHISTAS -->
+    <section class="legal-card" id="legalBox"></section>
+
+    <footer class="app-footer no-print">
+      <strong>CONTEC Contabilidade</strong> — Gerador Escala 5x2 – Versão Express • Ferramenta operacional simplificada (100% offline, sem macros).
+    </footer>
+  </main>
+
+  <script>
+    const MESES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const DIAS_CURTOS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const DIAS_LONGOS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+    const DESC_DIAS = {
+      5: 'Empresa aberta de segunda a sexta (sábado e domingo fechados)',
+      6: 'Empresa aberta de segunda a sábado (domingo fechado + 1 folga rotativa)',
+      7: 'Empresa aberta todos os dias (2 folgas rotativas em ciclo contínuo)'
+    };
+
+    /*
+      MOTOR MATEMÁTICO OTIMIZADO (7 DIAS):
+      Ciclo contínuo de 7 semanas com distância constante delta=3 entre ocorrências de cada dia da semana.
+      Garante matematicamente para todo N >= 1 em qualquer ano:
+      - Exatamente 5 'T' e 2 'F' em toda semana (Seg–Dom)
+      - Nunca excede 5 dias consecutivos de trabalho (inclusive na virada de mês/ano)
+      - Cobertura diária >= floor(5*N/7), atingindo o mínimo teórico exato ceil(7*D/5)
+      - Sábados e domingos entram igualmente no rodízio (2x a cada 7 semanas)
+      - Pelo menos 1 domingo de folga por mês para todos e diferença máxima de 1 domingo trabalhado
+    */
+    const CYCLE_7D = [
+      [0, 6], // W0: Seg + Dom
+      [4, 5], // W1: Sex + Sáb (consecutiva)
+      [2, 3], // W2: Qua + Qui (consecutiva)
+      [1, 6], // W3: Ter + Dom (consecutiva Dom+Seg na virada para W4)
+      [0, 5], // W4: Seg + Sáb
+      [3, 4], // W5: Qui + Sex (consecutiva)
+      [1, 2]  // W6: Ter + Qua (consecutiva)
+    ];
+
+    const REF_MONDAY_UTC = Date.UTC(2026, 0, 5); // Segunda-feira fixa em UTC
+    const MS_PER_DAY = 86400000;
+
+    let ultimoResultado = null;
+    let abaAtual = 'ambos';
+    let pinnedEmpId = null;
+
+    function safeMod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function isoWeekdayUTC(utcMs) {
+      const d = new Date(utcMs).getUTCDay();
+      return d === 0 ? 6 : d - 1; // 0=Seg .. 6=Dom
+    }
+
+    function getWeekIndexUTC(utcMs) {
+      const wd = isoWeekdayUTC(utcMs);
+      const mondayMs = utcMs - wd * MS_PER_DAY;
+      return Math.floor((mondayMs - REF_MONDAY_UTC) / (7 * MS_PER_DAY));
+    }
+
+    function getEmployeeDayStatus(empIdx0, utcMs, openDays) {
+      const wd = isoWeekdayUTC(utcMs);
+      if (openDays === 5) return wd >= 5 ? 'FE' : 'T';
+
+      const weekIdx = getWeekIndexUTC(utcMs);
+      if (openDays === 6) {
+        if (wd === 6) return 'FE';
+        const offWd = safeMod(empIdx0 + weekIdx, 6);
+        return wd === offWd ? 'F' : 'T';
+      }
+
+      const phase = safeMod(empIdx0 + weekIdx, 7);
+      const offs = CYCLE_7D[phase];
+      return (wd === offs[0] || wd === offs[1]) ? 'F' : 'T';
+    }
+
+    function isDayOpen(wd, openDays) {
+      return wd < openDays;
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function getDaysInMonth(year, month1) {
+      return new Date(Date.UTC(year, month1, 0)).getUTCDate();
+    }
+
+    function setDiasSemana(val) {
+      document.getElementById('diasSemana').value = val;
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.days) === val);
+      });
+      document.getElementById('diasDescHint').textContent = DESC_DIAS[val];
+      gerarEscala();
+    }
+
+    function calcularEscala(N, D, openDays, month1, year) {
+      const minTeorico = Math.ceil((D * openDays) / 5);
+      const daysCount = getDaysInMonth(year, month1);
+
+      const days = [];
+      for (let d = 1; d <= daysCount; d++) {
+        const utcMs = Date.UTC(year, month1 - 1, d);
+        const wd = isoWeekdayUTC(utcMs);
+        days.push({
+          day: d,
+          utcMs,
+          wd,
+          dayShort: DIAS_CURTOS[wd],
+          dayLong: DIAS_LONGOS[wd],
+          dateStr: `${pad2(d)}/${pad2(month1)}/${year}`,
+          open: isDayOpen(wd, openDays),
+          required: isDayOpen(wd, openDays) ? D : 0,
+          scheduled: 0,
+          shortfall: 0,
+          status: ''
+        });
+      }
+
+      const employees = [];
+      let totalFolgasF = 0;
+      let totalFechadosFE = 0;
+      let maxStreakFound = 0;
+
+      for (let e = 0; e < N; e++) {
+        const row = [];
+        let workDays = 0;
+        let offF = 0;
+        let offFE = 0;
+        let sunWorked = 0;
+        let sunOff = 0;
+        let satOff = 0;
+
+        // Verifica continuidade nos 6 dias anteriores ao mês
+        let streak = 0;
+        const firstDayMs = days[0].utcMs;
+        for (let back = 6; back >= 1; back--) {
+          const stPrev = getEmployeeDayStatus(e, firstDayMs - back * MS_PER_DAY, openDays);
+          streak = (stPrev === 'T') ? streak + 1 : 0;
+        }
+        let empMaxStreak = 0;
+
+        for (let i = 0; i < daysCount; i++) {
+          const info = days[i];
+          const st = getEmployeeDayStatus(e, info.utcMs, openDays);
+          row.push(st);
+
+          if (st === 'T') {
+            workDays++;
+            days[i].scheduled++;
+            streak++;
+            if (streak > empMaxStreak) empMaxStreak = streak;
+            if (info.wd === 6) sunWorked++;
+          } else {
+            streak = 0;
+            if (st === 'F') {
+              offF++;
+              totalFolgasF++;
+              if (info.wd === 6) sunOff++;
+              if (info.wd === 5) satOff++;
+            } else {
+              offFE++;
+              totalFechadosFE++;
+            }
+          }
+        }
+
+        if (empMaxStreak > maxStreakFound) maxStreakFound = empMaxStreak;
+
+        employees.push({
+          id: pad2(e + 1),
+          cells: row,
+          workDays,
+          offF,
+          offFE,
+          totalRest: offF + offFE,
+          sunWorked,
+          sunOff,
+          satOff,
+          maxStreak: empMaxStreak
+        });
+      }
+
+      const shortfallDays = [];
+      let openDayCount = 0;
+      let sumScheduledOpen = 0;
+
+      for (const info of days) {
+        if (!info.open) {
+          info.shortfall = 0;
+          info.status = 'Fechado';
+        } else {
+          openDayCount++;
+          sumScheduledOpen += info.scheduled;
+          if (info.scheduled < info.required) {
+            info.shortfall = info.required - info.scheduled;
+            info.status = 'Insuficiente';
+            shortfallDays.push(info);
+          } else {
+            info.shortfall = 0;
+            info.status = 'Regular';
+          }
+        }
+      }
+
+      const avgScheduled = openDayCount > 0 ? (sumScheduledOpen / openDayCount) : 0;
+      const sunCounts = employees.map(e => e.sunWorked);
+      const minSun = sunCounts.length ? Math.min(...sunCounts) : 0;
+      const maxSun = sunCounts.length ? Math.max(...sunCounts) : 0;
+      const maxWork = employees.length ? Math.max(...employees.map(e => e.workDays)) : 0;
+
+      const viable = (N >= minTeorico) && (shortfallDays.length === 0) && (maxStreakFound <= 5);
+      const missingEmployees = Math.max(0, minTeorico - N);
+
+      return {
+        N, D, openDays, month1, year,
+        monthName: MESES[month1 - 1],
+        monthShort: MESES_CURTOS[month1 - 1],
+        daysCount,
+        minTeorico,
+        missingEmployees,
+        viable,
+        days,
+        employees,
+        shortfallDays,
+        avgScheduled,
+        totalFolgasF,
+        totalFechadosFE,
+        minSun,
+        maxSun,
+        maxWork,
+        maxStreakFound,
+        openDayCount
+      };
+    }
+
+    function renderLegalBox(month1, year, openDays) {
+      const refDate = new Date(Date.UTC(year, month1 - 1, 1));
+      const d42 = new Date(Date.UTC(2026, 11, 16));
+      const d40 = new Date(Date.UTC(2027, 11, 16));
+
+      let limiteRegra = 'Padrão simplificado de até 8h/dia × 5 dias = 40h/semana.';
+      if (refDate >= d40) {
+        limiteRegra = 'Competência sob limite legal de 40h semanais (vigente a partir de 16/12/2027). Modelo padrão adotado: 5 dias × até 8h = 40h/semana.';
+      } else if (refDate >= d42) {
+        limiteRegra = 'Competência sob limite de transição de 42h semanais (a partir de 16/12/2026; 40h a partir de 16/12/2027). Modelo simplificado adotado: 5 dias × até 8h = 40h/semana.';
+      } else {
+        limiteRegra = 'Competência anterior à transição de 16/12/2026 (42h) e 16/12/2027 (40h). Modelo simplificado adotado: 5 dias × até 8h = 40h/semana.';
+      }
+
+      const domItem = openDays === 7
+        ? '<li><strong>Domingos, feriados e categoria:</strong> o rodízio assegura ao menos 1 domingo de folga no mês e diferença máxima de 1 domingo trabalhado. Como não há cadastro de categoria, gênero ou CCT, <strong>valide regras específicas de domingos, feriados e regimes especiais</strong> com a assessoria trabalhista.</li>'
+        : '<li><strong>Conferência trabalhista:</strong> como não há cadastro de categoria ou convenção coletiva, confira feriados locais/nacionais e eventuais normas coletivas antes de aplicar a escala.</li>';
+
+      document.getElementById('legalBox').innerHTML = `
+        <h3>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Diretrizes Trabalhistas e Escopo da Versão Express
+        </h3>
+        <p>${limiteRegra}</p>
+        <ul>
+          <li><strong>Descanso semanal (5x2):</strong> 2 períodos de descanso de 24h por ciclo semanal, sem ultrapassar 5 dias consecutivos trabalhados.</li>
+          <li><strong>Jornada e intervalos:</strong> limite normal de 8h efetivas/dia (sem presumir compensação acima de 8h/dia), intervalo mínimo de 11h entre jornadas e preservação salarial.</li>
+          ${domItem}
+        </ul>
+      `;
+    }
+
+    function aplicarMinimoSugerido(novoN) {
+      document.getElementById('totalFunc').value = novoN;
+      gerarEscala();
+    }
+
+    function togglePinRow(empId) {
+      pinnedEmpId = (pinnedEmpId === empId) ? null : empId;
+      document.querySelectorAll('tr.emp-row').forEach(tr => {
+        tr.classList.toggle('pinned', tr.dataset.empId === pinnedEmpId);
+      });
+    }
+
+    function abrirAba(tab) {
+      abaAtual = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      const detSec = document.getElementById('detalhesSection');
+      const cardCov = document.getElementById('cardCobertura');
+      const cardEmp = document.getElementById('cardFuncionarios');
+      const cardTestes = document.getElementById('cardTestes');
+
+      if (tab === 'testes') {
+        detSec.classList.add('hidden');
+        cardTestes.classList.remove('hidden');
+        runMandatoryTests();
+        cardTestes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      cardTestes.classList.add('hidden');
+      if (!ultimoResultado || !ultimoResultado.viable) {
+        detSec.classList.add('hidden');
+        return;
+      }
+
+      detSec.classList.remove('hidden');
+      if (tab === 'ambos') {
+        detSec.className = 'two-col';
+        cardCov.classList.remove('hidden');
+        cardEmp.classList.remove('hidden');
+      } else if (tab === 'cobertura') {
+        detSec.className = '';
+        cardCov.classList.remove('hidden');
+        cardEmp.classList.add('hidden');
+      } else {
+        detSec.className = '';
+        cardCov.classList.add('hidden');
+        cardEmp.classList.remove('hidden');
+      }
+    }
+
+    function gerarEscala() {
+      const N = parseInt(document.getElementById('totalFunc').value, 10);
+      const D = parseInt(document.getElementById('necessariosDia').value, 10);
+      const openDays = parseInt(document.getElementById('diasSemana').value, 10);
+      const month1 = parseInt(document.getElementById('mesEscala').value, 10);
+      const year = parseInt(document.getElementById('anoEscala').value, 10);
+
+      if (isNaN(N) || N < 1 || N > 300 || isNaN(D) || D < 1 || D > 300 ||
+          ![5, 6, 7].includes(openDays) || isNaN(month1) || month1 < 1 || month1 > 12 ||
+          isNaN(year) || year < 2024 || year > 2050) {
+        alert('Verifique os 5 campos numéricos: Funcionários (1 a 300), Necessários/dia (1 a 300), Funcionamento (5, 6 ou 7 dias), Mês (1 a 12) e Ano (2024 a 2050).');
+        return;
+      }
+
+      document.getElementById('mesNomeHint').textContent = MESES[month1 - 1];
+      const res = calcularEscala(N, D, openDays, month1, year);
+      ultimoResultado = res;
+      if (pinnedEmpId && parseInt(pinnedEmpId, 10) > N) pinnedEmpId = null;
+
+      // Atualiza cabeçalho de impressão
+      const now = new Date();
+      document.getElementById('printSubtitle').textContent =
+        `Escala Mensal 5x2 — ${res.monthName} de ${res.year} (${res.openDays} dias de funcionamento/semana)`;
+      document.getElementById('printMeta').textContent =
+        `Equipe: ${res.N} func. • Necessidade: ${res.D}/dia • Mínimo teórico: ${res.minTeorico}`;
+      document.getElementById('printDate').textContent =
+        `Emitido em ${pad2(now.getDate())}/${pad2(now.getMonth()+1)}/${now.getFullYear()} às ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+      // KPIs
+      const domLabel = openDays === 7 ? `${res.minSun} a ${res.maxSun}` : '0';
+      const domSub = openDays === 7 ? 'domingos trab./func.' : 'empresa fechada dom.';
+      const deficitColor = res.shortfallDays.length > 0 ? 'var(--red-tx)' : 'var(--green-tx)';
+      const deficitDot = res.shortfallDays.length > 0 ? 'var(--red-accent)' : 'var(--green-accent)';
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Funcionários</span><span class="kpi-dot" style="background:var(--brand-blue);"></span></div>
+          <div class="kpi-value tabular">${res.N}</div>
+          <div class="kpi-sub tabular">IDs 01 a ${pad2(res.N)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Mínimo Teórico</span><span class="kpi-dot" style="background:var(--navy-800);"></span></div>
+          <div class="kpi-value tabular">${res.minTeorico}</div>
+          <div class="kpi-sub tabular">⌈(${res.D} × ${res.openDays}) ÷ 5⌉</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Média Escalados/Dia</span><span class="kpi-dot" style="background:var(--brand-teal);"></span></div>
+          <div class="kpi-value tabular">${res.avgScheduled.toFixed(1)}</div>
+          <div class="kpi-sub tabular">Meta diária: ${res.D}/dia</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Folgas Distribuídas</span><span class="kpi-dot" style="background:#64748b;"></span></div>
+          <div class="kpi-value tabular">${res.totalFolgasF}</div>
+          <div class="kpi-sub tabular">${res.totalFechadosFE > 0 ? `+ ${res.totalFechadosFE} dias FE` : 'Operação contínua (7d)'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Domingos / Func.</span><span class="kpi-dot" style="background:#3b82f6;"></span></div>
+          <div class="kpi-value tabular">${domLabel}</div>
+          <div class="kpi-sub">${domSub}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Dias c/ Insuficiência</span><span class="kpi-dot" style="background:${deficitDot};"></span></div>
+          <div class="kpi-value tabular" style="color:${deficitColor};">${res.shortfallDays.length}</div>
+          <div class="kpi-sub">${res.viable ? `Máx. ${res.maxStreakFound}d seguidos` : `Faltam ${res.missingEmployees} func.`}</div>
+        </div>
+      `;
+
+      renderLegalBox(month1, year, openDays);
+
+      const banner = document.getElementById('statusBanner');
+      const inviavelSec = document.getElementById('inviavelSection');
+      const escalaSec = document.getElementById('escalaSection');
+      const detSec = document.getElementById('detalhesSection');
+      const btnExcel = document.getElementById('btnExcel');
+      const btnPrint = document.getElementById('btnPrint');
+
+      if (!res.viable) {
+        const maxDemandaPossivel = Math.floor((res.N * 5) / res.openDays);
+        banner.className = 'status-banner status-red';
+        banner.innerHTML = `
+          <div class="status-left">
+            <div class="status-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <div>
+              <div class="status-title">Escala Inviável — Equipe Insuficiente para ${res.monthName}/${res.year}</div>
+              <div class="status-desc">
+                Para manter <strong>${res.D} funcionários/dia</strong> em <strong>${res.openDays} dias/semana</strong> sem violar o descanso 5x2, o mínimo calculado é <strong>${res.minTeorico} funcionários</strong>.
+                Faltam <strong>${res.missingEmployees} funcionário(s)</strong> (déficit em <strong>${res.shortfallDays.length} dia(s)</strong>).
+              </div>
+            </div>
+          </div>
+          <div class="status-right no-print">
+            <button type="button" class="btn btn-fix" onclick="aplicarMinimoSugerido(${res.minTeorico})">
+              Ajustar para ${res.minTeorico} funcionários
+            </button>
+          </div>
+        `;
+
+        inviavelSec.classList.remove('hidden');
+        escalaSec.classList.add('hidden');
+        detSec.classList.add('hidden');
+        btnExcel.disabled = true;
+        btnPrint.disabled = true;
+
+        document.getElementById('inviavelResumo').innerHTML = `
+          <p style="font-size:0.88rem; color:var(--text-secondary);">
+            O algoritmo <strong>não sacrificou a folga</strong> de nenhum funcionário para compensar a falta de pessoal.
+            Para viabilizar a operação, amplie a equipe para pelo menos <strong>${res.minTeorico} funcionários</strong> ou reduza a necessidade diária para até <strong>${maxDemandaPossivel} funcionário(s)/dia</strong>.
+          </p>
+        `;
+
+        document.getElementById('inviavelDias').innerHTML = res.shortfallDays.map(d => `
+          <div class="shortfall-item tabular">
+            <div class="sf-day">Dia ${pad2(d.day)} — ${d.dayLong}</div>
+            <div>Necessários: <strong>${d.required}</strong> • Disponíveis: <strong>${d.scheduled}</strong></div>
+            <div style="margin-top:2px; font-weight:800;">Déficit: -${d.shortfall} funcionário(s)</div>
+          </div>
+        `).join('');
+
+        return;
+      }
+
+      // Escala VIÁVEL
+      inviavelSec.classList.add('hidden');
+      escalaSec.classList.remove('hidden');
+      btnExcel.disabled = false;
+      btnPrint.disabled = false;
+
+      const margem = res.N - res.minTeorico;
+      banner.className = 'status-banner status-green';
+      banner.innerHTML = `
+        <div class="status-left">
+          <div class="status-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <div class="status-title">Escala Viável e Regular — ${res.monthName} de ${res.year}</div>
+            <div class="status-desc">
+              Cobertura mínima de <strong>${res.D} funcionário(s)/dia</strong> garantida em 100% dos <strong>${res.openDayCount} dias abertos</strong>, com 2 descansos semanais, máximo de <strong>${res.maxStreakFound} dias seguidos trabalhados</strong> e rodízio contínuo.
+              ${margem > 0 ? ` Folga operacional: +${margem} funcionário(s) acima do mínimo teórico.` : ' Operando exatamente no mínimo teórico otimizado.'}
+            </div>
+          </div>
+        </div>
+        <div class="status-right">
+          <span class="badge badge-green">REGULAR • 5x2</span>
+        </div>
+      `;
+
+      document.getElementById('tituloEscala').textContent =
+        `Calendário Mensal — ${res.monthName} de ${res.year}`;
+      document.getElementById('subtituloEscala').textContent =
+        `${res.N} funcionários • Meta de ${res.D}/dia • Funcionamento ${res.openDays} dias/semana`;
+      document.getElementById('navMesLabel').textContent = `${res.monthShort}/${res.year}`;
+
+      // A. Tabela principal
+      let htmlEsc = '<table class="tabular"><thead><tr>';
+      htmlEsc += '<th rowspan="2" class="col-id">Func.</th>';
+      for (const d of res.days) {
+        const cls = !d.open ? 'closed-col' : (d.wd === 6 ? 'sun-col' : (d.wd === 5 ? 'sat-col' : ''));
+        htmlEsc += `<th class="${cls}">${pad2(d.day)}</th>`;
+      }
+      htmlEsc += '<th rowspan="2" class="col-sep">Trab.<br/>(T)</th><th rowspan="2">Folga<br/>(F)</th><th rowspan="2">Dom.<br/>(T)</th></tr><tr>';
+      for (const d of res.days) {
+        const cls = !d.open ? 'closed-col' : (d.wd === 6 ? 'sun-col' : (d.wd === 5 ? 'sat-col' : ''));
+        htmlEsc += `<th class="${cls}">${d.dayShort}</th>`;
+      }
+      htmlEsc += '</tr></thead><tbody>';
+
+      for (const emp of res.employees) {
+        const pinCls = (pinnedEmpId === emp.id) ? ' pinned' : '';
+        htmlEsc += `<tr class="emp-row${pinCls}" data-emp-id="${emp.id}">`;
+        htmlEsc += `<td class="col-id" onclick="togglePinRow('${emp.id}')" title="Clique para destacar o funcionário ${emp.id}">${emp.id}</td>`;
+        for (const st of emp.cells) {
+          htmlEsc += `<td class="cell-${st}">${st}</td>`;
+        }
+        htmlEsc += `<td class="cell-summary col-sep">${emp.workDays}</td>`;
+        htmlEsc += `<td class="cell-summary">${emp.offF}</td>`;
+        htmlEsc += `<td class="cell-summary">${emp.sunWorked}</td>`;
+        htmlEsc += '</tr>';
+      }
+
+      // Linha de cobertura no rodapé da grade
+      htmlEsc += '<tr class="row-cov"><td class="col-id">Escal.</td>';
+      for (const d of res.days) {
+        const cls = !d.open ? 'cov-closed' : (d.shortfall === 0 ? 'cov-ok' : 'cov-bad');
+        htmlEsc += `<td class="${cls}">${d.open ? d.scheduled : 'FE'}</td>`;
+      }
+      htmlEsc += `<td colspan="3" class="cov-ok col-sep">Meta: ${res.D}/dia</td></tr>`;
+      htmlEsc += '</tbody></table>';
+      document.getElementById('tabelaEscalaWrap').innerHTML = htmlEsc;
+
+      // B. Tabela Cobertura Diária
+      let htmlCov = '<table class="tabular"><thead><tr><th>Data</th><th>Dia da Semana</th><th>Necessários</th><th>Escalados</th><th>Situação</th></tr></thead><tbody>';
+      for (const d of res.days) {
+        const badgeCls = d.status === 'Regular' ? 'badge-green' : (d.status === 'Fechado' ? 'badge-gray' : 'badge-red');
+        htmlCov += `<tr>
+          <td><strong>${d.dateStr}</strong></td>
+          <td>${d.dayLong}</td>
+          <td>${d.required}</td>
+          <td><strong>${d.scheduled}</strong></td>
+          <td><span class="badge ${badgeCls}">${d.status}</span></td>
+        </tr>`;
+      }
+      htmlCov += '</tbody></table>';
+      document.getElementById('tabelaCoberturaWrap').innerHTML = htmlCov;
+
+      // C. Tabela Equilíbrio por Funcionário
+      let htmlEmp = '<table class="tabular"><thead><tr><th>Func.</th><th>Trab. (T)</th><th>Folga (F)</th><th>Dom. (T)</th><th>Dom. (F)</th><th>Sáb. (F)</th><th>Máx. Seg.</th></tr></thead><tbody>';
+      for (const emp of res.employees) {
+        const pct = res.maxWork > 0 ? Math.round((emp.workDays / res.daysCount) * 100) : 0;
+        htmlEmp += `<tr>
+          <td><strong>${emp.id}</strong></td>
+          <td>
+            <div class="mini-bar-wrap">
+              <strong>${emp.workDays}</strong>
+              <span class="mini-bar"><span class="mini-bar-fill" style="width:${pct}%"></span></span>
+            </div>
+          </td>
+          <td>${emp.offF}</td>
+          <td>${emp.sunWorked}</td>
+          <td>${emp.sunOff}</td>
+          <td>${emp.satOff}</td>
+          <td><span class="badge ${emp.maxStreak <= 5 ? 'badge-green' : 'badge-red'}">${emp.maxStreak}d</span></td>
+        </tr>`;
+      }
+      htmlEmp += '</tbody></table>';
+      document.getElementById('tabelaFuncionariosWrap').innerHTML = htmlEmp;
+
+      abrirAba(abaAtual === 'testes' ? 'ambos' : abaAtual);
+    }
+
+    function mudarMes(delta) {
+      let m = parseInt(document.getElementById('mesEscala').value, 10) + delta;
+      let y = parseInt(document.getElementById('anoEscala').value, 10);
+      if (m < 1) { m = 12; y--; }
+      if (m > 12) { m = 1; y++; }
+      document.getElementById('mesEscala').value = m;
+      document.getElementById('anoEscala').value = y;
+      gerarEscala();
+    }
+
+    // ==================== TESTES OBRIGATÓRIOS ====================
+    function runMandatoryTests() {
+      const cenarios = [
+        { N: 3,  D: 3,  op: 5, esp: 'Viável',   nota: '3 func. • 5 dias' },
+        { N: 3,  D: 2,  op: 6, esp: 'Viável',   nota: '3 func. • 6 dias' },
+        { N: 3,  D: 2,  op: 7, esp: 'Viável',   nota: '3 func. • 7 dias' },
+        { N: 3,  D: 3,  op: 6, esp: 'Inviável', nota: 'Insuficiente (mín. 4)' },
+
+        { N: 5,  D: 5,  op: 5, esp: 'Viável',   nota: '5 func. • 5 dias' },
+        { N: 5,  D: 4,  op: 6, esp: 'Viável',   nota: '5 func. • 6 dias' },
+        { N: 5,  D: 3,  op: 7, esp: 'Viável',   nota: '5 func. • 7 dias' },
+        { N: 5,  D: 4,  op: 7, esp: 'Inviável', nota: 'Insuficiente (mín. 6)' },
+
+        { N: 6,  D: 6,  op: 5, esp: 'Viável',   nota: '6 func. • 5 dias' },
+        { N: 6,  D: 5,  op: 6, esp: 'Viável',   nota: '6 func. • 6 dias' },
+        { N: 6,  D: 4,  op: 7, esp: 'Viável',   nota: '6 func. • 7 dias (Exemplo)' },
+
+        { N: 10, D: 10, op: 5, esp: 'Viável',   nota: '10 func. • 5 dias' },
+        { N: 10, D: 8,  op: 6, esp: 'Viável',   nota: '10 func. • 6 dias' },
+        { N: 10, D: 7,  op: 7, esp: 'Viável',   nota: '10 func. • 7 dias (Ótimo exato)' },
+        { N: 10, D: 8,  op: 7, esp: 'Inviável', nota: 'Insuficiente (mín. 12)' },
+
+        { N: 15, D: 15, op: 5, esp: 'Viável',   nota: '15 func. • 5 dias' },
+        { N: 15, D: 12, op: 6, esp: 'Viável',   nota: '15 func. • 6 dias' },
+        { N: 15, D: 10, op: 7, esp: 'Viável',   nota: '15 func. • 7 dias' },
+
+        { N: 20, D: 20, op: 5, esp: 'Viável',   nota: '20 func. • 5 dias' },
+        { N: 20, D: 16, op: 6, esp: 'Viável',   nota: '20 func. • 6 dias' },
+        { N: 20, D: 14, op: 7, esp: 'Viável',   nota: '20 func. • 7 dias (Ótimo exato)' },
+        { N: 20, D: 15, op: 7, esp: 'Inviável', nota: 'Insuficiente (mín. 21)' }
+      ];
+
+      let passed = 0;
+      let html = '<table class="tabular"><thead><tr><th>Cenário Testado</th><th>Func.</th><th>Nec./Dia</th><th>Dias</th><th>Mín. Teórico</th><th>Cobertura (Mín–Máx)</th><th>Máx. Seg.</th><th>Dom. (T)</th><th>Validação</th><th>Carregar</th></tr></thead><tbody>';
+
+      for (const c of cenarios) {
+        const r = calcularEscala(c.N, c.D, c.op, 1, 2027);
+        const openCovs = r.days.filter(d => d.open).map(d => d.scheduled);
+        const minC = Math.min(...openCovs);
+        const maxC = Math.max(...openCovs);
+        const ok = (r.viable && c.esp === 'Viável') || (!r.viable && c.esp === 'Inviável');
+        if (ok) passed++;
+
+        const badge = ok
+          ? `<span class="badge ${r.viable ? 'badge-green' : 'badge-yellow'}">${r.viable ? 'OK • Viável' : 'OK • Bloqueada'}</span>`
+          : '<span class="badge badge-red">FALHA</span>';
+
+        html += `<tr>
+          <td style="text-align:left; padding-left:10px; font-weight:600;">${c.nota}</td>
+          <td>${c.N}</td>
+          <td>${c.D}</td>
+          <td>${c.op}d</td>
+          <td>${r.minTeorico}</td>
+          <td>${minC} – ${maxC}</td>
+          <td>${r.maxStreakFound}d</td>
+          <td>${c.op === 7 ? `${r.minSun}–${r.maxSun}` : '0'}</td>
+          <td>${badge}</td>
+          <td><button class="btn btn-outline" style="height:26px; padding:0 10px; font-size:0.73rem;" onclick="aplicarCenario(${c.N},${c.D},${c.op})">Aplicar</button></td>
+        </tr>`;
+      }
+
+      html += '</tbody></table>';
+      document.getElementById('testsTableWrap').innerHTML = html;
+      document.getElementById('badgeTestesResumo').textContent = `${passed}/${cenarios.length} Aprovados`;
+    }
+
+    function aplicarCenario(N, D, op) {
+      document.getElementById('totalFunc').value = N;
+      document.getElementById('necessariosDia').value = D;
+      setDiasSemana(op);
+      abrirAba('ambos');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== EXPORTADOR EXCEL (.XLSX OFFLINE SEM MACROS) ====================
+    function xmlEsc(v) {
+      return String(v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function colLetter(colIdx0) {
+      let n = colIdx0 + 1, s = '';
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function buildSheetXml(rows, colWidths) {
+      let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      xml += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+      if (colWidths && colWidths.length) {
+        xml += '<cols>';
+        colWidths.forEach((w, i) => {
+          xml += `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`;
+        });
+        xml += '</cols>';
+      }
+      xml += '<sheetData>';
+      rows.forEach((row, rIdx) => {
+        xml += `<row r="${rIdx + 1}">`;
+        row.forEach((cell, cIdx) => {
+          const ref = colLetter(cIdx) + (rIdx + 1);
+          const val = (cell && typeof cell === 'object') ? cell.v : cell;
+          const s = (cell && typeof cell === 'object' && cell.s !== undefined) ? ` s="${cell.s}"` : '';
+          if (val === null || val === undefined || val === '') {
+            xml += `<c r="${ref}"${s}/>`;
+          } else if (typeof val === 'number') {
+            xml += `<c r="${ref}"${s}><v>${val}</v></c>`;
+          } else {
+            xml += `<c r="${ref}" t="inlineStr"${s}><is><t>${xmlEsc(val)}</t></is></c>`;
+          }
+        });
+        xml += '</row>';
+      });
+      xml += '</sheetData>';
+      xml += '<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>';
+      xml += '</worksheet>';
+      return xml;
+    }
+
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = enc.encode(f.content);
+        const crc = crc32(dataBytes);
+
+        const lfh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lfh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lfh.set(nameBytes, 30);
+
+        parts.push(lfh, dataBytes);
+
+        const cdh = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cdh.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        cdh.set(nameBytes, 46);
+        central.push(cdh);
+
+        offset += lfh.length + dataBytes.length;
+      }
+
+      let centralSize = 0;
+      central.forEach(c => centralSize += c.length);
+
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...parts, ...central, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    function exportExcel() {
+      if (!ultimoResultado || !ultimoResultado.viable) return;
+      const r = ultimoResultado;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="6">
+    <font><sz val="10"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF1E40AF"/><name val="Calibri"/></font>
+    <font><sz val="10"/><color rgb="FF334155"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF14532D"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FF0C2240"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="6">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0C2240"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECFDF3"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="7">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="5" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="0" borderId="1" applyFont="1" applyBorder="1"><alignment horizontal="left" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+      const rowsEsc = [];
+      rowsEsc.push([{ v: `CONTEC Contabilidade - Gerador Escala 5x2 – Versão Express | ${r.monthName.toUpperCase()}/${r.year} (${r.openDays} dias/semana)`, s: 6 }]);
+      const hdr1 = [{ v: 'Func.', s: 1 }];
+      const hdr2 = [{ v: 'Dia', s: 1 }];
+      r.days.forEach(d => {
+        hdr1.push({ v: d.day, s: 1 });
+        hdr2.push({ v: d.dayShort, s: 1 });
+      });
+      hdr1.push({ v: 'Trab (T)', s: 1 }, { v: 'Folga (F)', s: 1 }, { v: 'Dom (T)', s: 1 });
+      hdr2.push({ v: '', s: 1 }, { v: '', s: 1 }, { v: '', s: 1 });
+      rowsEsc.push(hdr1, hdr2);
+
+      r.employees.forEach(emp => {
+        const line = [{ v: emp.id, s: 6 }];
+        emp.cells.forEach(st => {
+          const stIdx = st === 'T' ? 2 : (st === 'F' ? 3 : 4);
+          line.push({ v: st, s: stIdx });
+        });
+        line.push({ v: emp.workDays, s: 0 }, { v: emp.offF, s: 0 }, { v: emp.sunWorked, s: 0 });
+        rowsEsc.push(line);
+      });
+
+      const covRow = [{ v: 'Escalados', s: 1 }];
+      r.days.forEach(d => {
+        covRow.push({ v: d.open ? d.scheduled : 'FE', s: d.open ? 5 : 4 });
+      });
+      covRow.push({ v: `Meta ${r.D}`, s: 5 }, { v: '', s: 5 }, { v: '', s: 5 });
+      rowsEsc.push(covRow);
+
+      const widthsEsc = [11, ...r.days.map(() => 5), 10, 10, 10];
+
+      const rowsCov = [
+        [{ v: 'Data', s: 1 }, { v: 'Dia', s: 1 }, { v: 'Necessários', s: 1 }, { v: 'Escalados', s: 1 }, { v: 'Situação', s: 1 }]
+      ];
+      r.days.forEach(d => {
+        rowsCov.push([
+          { v: d.dateStr, s: 0 },
+          { v: d.dayLong, s: 0 },
+          { v: d.required, s: 0 },
+          { v: d.scheduled, s: 0 },
+          { v: d.status, s: d.status === 'Regular' ? 5 : 4 }
+        ]);
+      });
+
+      const rowsRes = [
+        [{ v: 'CONTEC Contabilidade - Resumo da Escala 5x2', s: 1 }, { v: 'Valor', s: 1 }],
+        [{ v: 'Competência', s: 6 }, { v: `${r.monthName}/${r.year}`, s: 0 }],
+        [{ v: 'Dias de funcionamento/semana', s: 6 }, { v: r.openDays, s: 0 }],
+        [{ v: 'Total de funcionários', s: 6 }, { v: r.N, s: 0 }],
+        [{ v: 'Necessários por dia', s: 6 }, { v: r.D, s: 0 }],
+        [{ v: 'Mínimo teórico necessário', s: 6 }, { v: r.minTeorico, s: 0 }],
+        [{ v: 'Média de escalados/dia aberto', s: 6 }, { v: Number(r.avgScheduled.toFixed(2)), s: 0 }],
+        [{ v: 'Folgas individuais distribuídas (F)', s: 6 }, { v: r.totalFolgasF, s: 0 }],
+        [{ v: 'Dias de empresa fechada (FE)', s: 6 }, { v: r.totalFechadosFE, s: 0 }],
+        [{ v: 'Domingos trabalhados/func. (Mín–Máx)', s: 6 }, { v: `${r.minSun} a ${r.maxSun}`, s: 0 }],
+        [{ v: 'Máximo de dias seguidos trabalhados', s: 6 }, { v: r.maxStreakFound, s: 5 }],
+        [{ v: 'Dias com insuficiência', s: 6 }, { v: r.shortfallDays.length, s: 5 }],
+        [{ v: 'Resultado geral', s: 6 }, { v: 'VIÁVEL E REGULAR', s: 5 }],
+        [{ v: 'Observação trabalhista', s: 6 }, { v: 'Padrão 5x2 (até 8h/dia, 40h/sem). Conferir CCT, feriados e regras específicas de domingos.', s: 6 }]
+      ];
+
+      const files = [
+        {
+          name: '[Content_Types].xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`
+        },
+        {
+          name: '_rels/.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'xl/workbook.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Escala Mensal" sheetId="1" r:id="rId1"/>
+    <sheet name="Cobertura Diaria" sheetId="2" r:id="rId2"/>
+    <sheet name="Resumo" sheetId="3" r:id="rId3"/>
+  </sheets>
+</workbook>`
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+        },
+        { name: 'xl/styles.xml', content: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', content: buildSheetXml(rowsEsc, widthsEsc) },
+        { name: 'xl/worksheets/sheet2.xml', content: buildSheetXml(rowsCov, [14, 14, 14, 14, 16]) },
+        { name: 'xl/worksheets/sheet3.xml', content: buildSheetXml(rowsRes, [42, 48]) }
+      ];
+
+      const blob = createZipBlob(files);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CONTEC_Escala_5x2_${r.year}_${pad2(r.month1)}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('mesEscala').addEventListener('input', (e) => {
+      const m = parseInt(e.target.value, 10);
+      document.getElementById('mesNomeHint').textContent = (m >= 1 && m <= 12) ? MESES[m - 1] : '1 a 12';
+    });
+
+    // Inicializa com o cenário padrão (6 func., 4/dia, 7 dias, Jan/2027)
+    gerarEscala();
+  </script>
+</body>
+</html>
